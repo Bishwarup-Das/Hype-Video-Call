@@ -1,19 +1,19 @@
-import React, { Component } from 'react';
-import _ from 'lodash';
-import { socket, PeerConnection } from './communication';
-import MainWindow from './components/MainWindow';
-import CallWindow from './components/CallWindow';
-import CallModal from './components/CallModal';
+import React, { Component } from "react";
+import _ from "lodash";
+import { socket, PeerConnection } from "./communication";
+import MainWindow from "./components/MainWindow";
+import CallWindow from "./components/CallWindow";
+import CallModal from "./components/CallModal";
 
 class App extends Component {
   constructor() {
     super();
     this.state = {
-      callWindow: '',
-      callModal: '',
-      callFrom: '',
+      callWindow: "",
+      callModal: "",
+      callFrom: "",
       localSrc: null,
-      peerSrc: null
+      peerSrc: null,
     };
     this.pc = {};
     this.config = null;
@@ -24,35 +24,45 @@ class App extends Component {
 
   componentDidMount() {
     socket
-      .on('request', ({ from: callFrom }) => {
-        this.setState({ callModal: 'active', callFrom });
+      .on("request", ({ from: callFrom }) => {
+        this.playIncomingCallRingtone();
+        this.setState({ callModal: "active", callFrom });
       })
-      .on('call', (data) => {
+      .on("call", (data) => {
         if (data.sdp) {
           this.pc.setRemoteDescription(data.sdp);
-          if (data.sdp.type === 'offer') this.pc.createAnswer();
+          if (data.sdp.type === "offer") this.pc.createAnswer();
         } else this.pc.addIceCandidate(data.candidate);
       })
-      .on('end', this.endCall.bind(this, false))
-      .emit('init');
+      .on("end", this.endCall.bind(this, false))
+      .emit("init");
+  }
+
+  playIncomingCallRingtone() {
+    const audio = new Audio("./assets/audio/Ringtone_1.mp3");
+    audio.loop = true;
+    audio.play();
+    this.ringtoneAudio = audio;
   }
 
   startCall(isCaller, friendID, config) {
+    if (this.ringtoneAudio) this.ringtoneAudio.stop();
     this.config = config;
     this.pc = new PeerConnection(friendID)
-      .on('localStream', (src) => {
-        const newState = { callWindow: 'active', localSrc: src };
-        if (!isCaller) newState.callModal = '';
+      .on("localStream", (src) => {
+        const newState = { callWindow: "active", localSrc: src };
+        if (!isCaller) newState.callModal = "";
         this.setState(newState);
       })
-      .on('peerStream', (src) => this.setState({ peerSrc: src }))
+      .on("peerStream", (src) => this.setState({ peerSrc: src }))
       .start(isCaller);
   }
 
   rejectCall() {
     const { callFrom } = this.state;
-    socket.emit('end', { to: callFrom });
-    this.setState({ callModal: '' });
+    if (this.ringtoneAudio) this.ringtoneAudio.stop(); // Stop ringtone on reject
+    socket.emit("end", { to: callFrom });
+    this.setState({ callModal: "" });
   }
 
   endCall(isStarter) {
@@ -62,10 +72,10 @@ class App extends Component {
     this.pc = {};
     this.config = null;
     this.setState({
-      callWindow: '',
-      callModal: '',
+      callWindow: "",
+      callModal: "",
       localSrc: null,
-      peerSrc: null
+      peerSrc: null,
     });
   }
 
@@ -83,7 +93,7 @@ class App extends Component {
             mediaDevice={this.pc.mediaDevice}
             endCall={this.endCallHandler}
           />
-        ) }
+        )}
         <CallModal
           status={callModal}
           startCall={this.startCallHandler}
