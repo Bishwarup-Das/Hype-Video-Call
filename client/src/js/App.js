@@ -25,7 +25,6 @@ class App extends Component {
   componentDidMount() {
     socket
       .on("request", ({ from: callFrom }) => {
-        this.playIncomingCallRingtone();
         this.setState({ callModal: "active", callFrom });
       })
       .on("call", (data) => {
@@ -38,15 +37,7 @@ class App extends Component {
       .emit("init");
   }
 
-  playIncomingCallRingtone() {
-    const audio = new Audio("./assets/audio/Ringtone_1.mp3");
-    audio.loop = true;
-    audio.play();
-    this.ringtoneAudio = audio;
-  }
-
   startCall(isCaller, friendID, config) {
-    if (this.ringtoneAudio) this.ringtoneAudio.stop();
     this.config = config;
     this.pc = new PeerConnection(friendID)
       .on("localStream", (src) => {
@@ -60,7 +51,6 @@ class App extends Component {
 
   rejectCall() {
     const { callFrom } = this.state;
-    if (this.ringtoneAudio) this.ringtoneAudio.stop(); // Stop ringtone on reject
     socket.emit("end", { to: callFrom });
     this.setState({ callModal: "" });
   }
