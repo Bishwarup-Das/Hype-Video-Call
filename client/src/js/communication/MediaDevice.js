@@ -5,13 +5,18 @@ import Emitter from './Emitter';
  * Manage all media devices
  */
 class MediaDevice extends Emitter {
+  constructor() {
+    super();
+    this.facingMode = 'user';
+  }
+
   /**
    * Start media devices and send stream
    */
   start() {
     const constraints = {
       video: {
-        facingMode: 'user',
+        facingMode: this.facingMode,
         height: { min: 360, ideal: 720, max: 1080 }
       },
       audio: true
@@ -29,6 +34,39 @@ class MediaDevice extends Emitter {
         } else {
           console.log(err);
         }
+      });
+
+    return this;
+  }
+
+  /**
+   * Switch between front and back camera
+   */
+  switchCamera() {
+    const newFacingMode = this.facingMode === 'user' ? 'environment' : 'user';
+    const constraints = {
+      video: {
+        facingMode: newFacingMode,
+        height: { min: 360, ideal: 720, max: 1080 }
+      },
+      audio: false
+    };
+
+    navigator.mediaDevices
+      .getUserMedia(constraints)
+      .then((newStream) => {
+        const newTrack = newStream.getVideoTracks()[0];
+        const oldTrack = this.stream.getVideoTracks()[0];
+        if (oldTrack) {
+          oldTrack.stop();
+          this.stream.removeTrack(oldTrack);
+        }
+        this.stream.addTrack(newTrack);
+        this.facingMode = newFacingMode;
+        this.emit('switchCamera', newTrack);
+      })
+      .catch((err) => {
+        console.log('Error switching camera:', err);
       });
 
     return this;

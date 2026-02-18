@@ -36,6 +36,10 @@ class PeerConnection extends Emitter {
         if (isCaller) socket.emit('request', { to: this.friendID });
         else this.createOffer();
       })
+      .on('switchCamera', (newTrack) => {
+        const sender = this.pc.getSenders().find((s) => s.track && s.track.kind === 'video');
+        if (sender) sender.replaceTrack(newTrack);
+      })
       .start();
 
     return this;

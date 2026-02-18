@@ -2,7 +2,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import PropTypes from 'prop-types';
 import classnames from 'classnames';
-import { faPhone, faVideo, faMicrophone} from '@fortawesome/free-solid-svg-icons';
+import { faPhone, faVideo, faMicrophone, faArrowsRotate } from '@fortawesome/free-solid-svg-icons';
 import ActionButton from './ActionButton';
 
 function CallWindow({ peerSrc, localSrc, config, mediaDevice, status, endCall }) {
@@ -53,6 +53,11 @@ function CallWindow({ peerSrc, localSrc, config, mediaDevice, status, endCall })
           icon={faMicrophone}
           disabled={!audio}
           onClick={() => toggleMediaDevice('Audio')}
+        />
+        <ActionButton
+          key="btnSwitchCamera"
+          icon={faArrowsRotate}
+          onClick={() => mediaDevice.switchCamera()}
         />
         <ActionButton
           className="hangup"
